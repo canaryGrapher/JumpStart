@@ -204,6 +204,16 @@ export const {
   DashboardWidgetData,
   ExportWidgets,
   ParseWidgetImport,
+  WikiInfo,
+  WikiPage,
+  KnowGraphInfo,
+  KnowGraphSearch,
+  KnowGraphNodes,
+  KnowGraphNode,
+  KnowGraphCommunities,
+  KnowGraphFlows,
+  ArchitectureInfo,
+  ArchitectureDoc,
 } = App;
 
 export {

@@ -1,11 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onNavigate, peekPending } from "../navigate";
-import { StartAll, StopAll, DockerInfo, GitHubRepoURL, BrowserOpenURL } from "../api";
+import {
+  StartAll,
+  StopAll,
+  DockerInfo,
+  GitHubRepoURL,
+  BrowserOpenURL,
+  WikiInfo,
+  KnowGraphInfo,
+} from "../api";
 import ProcessCard from "./ProcessCard";
 import TaskTracker from "./TaskTracker";
 import GitPanel from "./GitPanel";
 import TestPanel from "./TestPanel";
 import ContainersPanel from "./containers/ContainersPanel";
+import WikiPanel from "./wiki/WikiPanel";
+import GraphPanel from "./knowgraph/GraphPanel";
+import ArchitecturePanel from "./architecture/ArchitecturePanel";
 import ConfirmDialog from "./ConfirmDialog";
 import ProjectJsonModal from "./ProjectJsonModal";
 import CollapsibleSection from "./CollapsibleSection";
@@ -19,6 +30,8 @@ export default function ProjectView({ project, usage, onEdit, onDelete, onError,
   // A palette/deep-link request for a task in this project opens Tasks.
   const [tab, setTab] = useState(() => (peekPending()?.projectId === project.id && peekPending()?.taskId ? "tasks" : "processes"));
   const [hasDocker, setHasDocker] = useState(false);
+  const [hasWiki, setHasWiki] = useState(false);
+  const [hasGraph, setHasGraph] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [jsonOpen, setJsonOpen] = useState(false);
   // Bumped after a JSON import so the board re-reads the saved tasks
@@ -73,6 +86,31 @@ export default function ProjectView({ project, usage, onEdit, onDelete, onError,
     };
   }, [project.root]);
 
+  // Wiki tab only appears when the project has a local wiki (.wiki,
+  // docs/wiki, or sibling *.wiki) — stand-in for GitHub Wiki on free
+  // private repos.
+  useEffect(() => {
+    let active = true;
+    WikiInfo(project.root)
+      .then((info) => active && setHasWiki(!!info?.present))
+      .catch(() => active && setHasWiki(false));
+    return () => {
+      active = false;
+    };
+  }, [project.root]);
+
+  // Graph tab only when a knowledge-graph store is detected
+  // (.code-review-graph, .knowledge-graph, or knowledge-graph.db).
+  useEffect(() => {
+    let active = true;
+    KnowGraphInfo(project.root)
+      .then((info) => active && setHasGraph(!!info?.present))
+      .catch(() => active && setHasGraph(false));
+    return () => {
+      active = false;
+    };
+  }, [project.root]);
+
   // Only shown once we know the project has a GitHub remote; a plain git
   // remote (or no remote at all) just leaves this button off the header.
   useEffect(() => {
@@ -87,8 +125,14 @@ export default function ProjectView({ project, usage, onEdit, onDelete, onError,
 
   // If the active tab disappears (e.g. Docker removed), fall back to Processes.
   useEffect(() => {
-    if (tab === "containers" && !hasDocker) setTab("processes");
-  }, [hasDocker, tab]);
+    if (
+      (tab === "containers" && !hasDocker) ||
+      (tab === "wiki" && !hasWiki) ||
+      (tab === "graph" && !hasGraph)
+    ) {
+      setTab("processes");
+    }
+  }, [hasDocker, hasWiki, hasGraph, tab]);
 
   const startAll = async () => {
     const errs = await StartAll(project.id);
@@ -200,6 +244,28 @@ export default function ProjectView({ project, usage, onEdit, onDelete, onError,
           >
             Git
           </button>
+          {hasWiki && (
+            <button
+              className={tab === "wiki" ? "active" : ""}
+              onClick={() => openTab("wiki")}
+            >
+              Wiki
+            </button>
+          )}
+          {hasGraph && (
+            <button
+              className={tab === "graph" ? "active" : ""}
+              onClick={() => openTab("graph")}
+            >
+              Graph
+            </button>
+          )}
+          <button
+            className={tab === "architecture" ? "active" : ""}
+            onClick={() => openTab("architecture")}
+          >
+            Architecture
+          </button>
           <button
             className={tab === "tests" ? "active" : ""}
             onClick={() => openTab("tests")}
@@ -219,6 +285,18 @@ export default function ProjectView({ project, usage, onEdit, onDelete, onError,
 
       {tab === "git" && (
         <GitPanel project={project} onError={onError} onInfo={onInfo} onChanged={onChanged} />
+      )}
+
+      {tab === "wiki" && hasWiki && (
+        <WikiPanel project={project} onError={onError} />
+      )}
+
+      {tab === "graph" && hasGraph && (
+        <GraphPanel project={project} onError={onError} />
+      )}
+
+      {tab === "architecture" && (
+        <ArchitecturePanel project={project} onError={onError} onInfo={onInfo} />
       )}
 
       {tab === "tests" && (
