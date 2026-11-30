@@ -29,6 +29,31 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      # Publish the hand-written section for this tag. generate_release_notes
+      # would replace that body with a commit list, so the notes file is the
+      # release body. The section already ends with the compare link.
+      - name: Extract release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 << 'PY'
+          import os, pathlib, re, sys
+          tag = os.environ["TAG"]
+          text = pathlib.Path("RELEASE_NOTES.md").read_text()
+          match = re.search(
+              rf"(?ms)^## {re.escape(tag)}\n.*?(?=^## v|\Z)",
+              text,
+          )
+          if not match:
+              sys.exit(f"RELEASE_NOTES.md has no section for {tag}")
+          body = re.sub(r"\n---\s*$", "", match.group(0).strip()).strip() + "\n"
+          pathlib.Path("release-body.md").write_text(body)
+          PY
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -38,4 +63,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
-          generate_release_notes: true
+          name: ${{ github.ref_name }}
+          body_path: release-body.md

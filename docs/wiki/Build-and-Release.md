@@ -56,4 +56,4 @@ Separate Vite app under `landing/`. Env: `VITE_GA_ID`, `VITE_CLARITY_ID` (see `l
 
 ## Release notes
 
-Maintain human notes in `RELEASE_NOTES.md`; workflow also sets `generate_release_notes: true` on the GitHub Release.
+Maintain human notes in `RELEASE_NOTES.md`. The stable release workflow publishes that tag's section as the GitHub Release body.

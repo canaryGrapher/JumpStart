@@ -1,8 +1,8 @@
 # JumpStart Release Notes
 
-Paste the relevant section into the GitHub release body for each tag. The
-workflow has `generate_release_notes: true`, so GitHub appends an
-auto-generated commit/PR changelog below whatever you write here.
+The stable release workflow publishes the matching version section below as
+the GitHub release body. Keep the **Full Changelog** compare link at the
+bottom of each section.
 
 ---
 
@@ -16,6 +16,97 @@ a one-time step per machine; JumpStart opens normally afterward.
 ---
 
 ## Unreleased
+
+---
+
+## v1.16.0
+
+Plan work on the board the way you already track it: due dates, filters, a
+sheet view, and search across every task — with the same fields available to
+agents over MCP.
+
+### Features
+
+- **Due dates.** Set a calendar date on a task. Open tasks past that date get a
+  red border, a **Past due** tag, and a red date pill. Done tasks, and tasks
+  due today, are not flagged. CSV import and export carry the date.
+- **Board filters.** Filter by a due-date preset or a custom range, past due,
+  no date, status, priority, type, sprint, assignee, labels, and whether a task
+  has acceptance criteria or subtasks. Save a filter for this project or for
+  every project. Ten defaults (Due today, Past due, High priority, and others)
+  can be restored after you delete them.
+- **Quarters.** Settings → Calendar sets Q1–Q4 as month/day spans, including a
+  fiscal year that wraps New Year. A project can override them. The board, AI,
+  and MCP share one implementation, so the dates always agree.
+- **Links and attachments.** Add http, https, or mailto links. Attach files
+  from the picker, by drag-and-drop, or by pasting a screenshot. Images open in
+  an in-app viewer; other files open in the default app, with Preview, Open,
+  and Reveal. Removed files sit in a trash folder for 7 days.
+- **Sheet view.** A Board | Sheet toggle lists tasks in a table, with child
+  tasks indented under their story. Sort and filter columns, edit cells, add
+  tasks, and apply a bulk status, priority, sprint, or delete. Each project
+  remembers the view you left it on.
+- **Search.** ⌘K opens a palette over projects and every task field, including
+  link titles, file names, and attachment text. Dates and qualifiers in the
+  query (`status:`, `@assignee`, `due:`, `is:overdue`) narrow the results. Ask
+  AI turns a question into a real filter, or reports an error instead of
+  inventing hits. An optional system-wide shortcut (default ⌘⇧J) brings
+  JumpStart forward with the palette open.
+- **Attachment text.** Text files are read directly, PDFs through `pdftotext`
+  when it is installed, and images through macOS Vision, Tesseract, an Ollama
+  vision model, or Off (Settings → Search).
+- **Dashboard widgets.** Rearrange the dashboard: due-date lists, any saved
+  filter, or a custom query shown as a list, count, bar, donut, or table.
+  HTML/JS widgets run in a sandbox that cannot reach the network, storage, or
+  the parent app, and can open only the tasks they were given.
+- **Agents.** MCP can read and write due dates, milestones, subtasks,
+  acceptance criteria, links, notes, attachments, quarters, saved filters,
+  search, and dashboard widgets.
+
+### Improvements
+
+- **AI thinking effort.** Settings → AI chooses Auto, Off, Low, Medium, or
+  High, with a per-chat override. Chat and Populate with AI stream, show a
+  reasoning trace, and can be stopped.
+- **Autosave.** Off by default (Settings → Tasks). Fields save on blur;
+  selects, dates, and checkboxes save immediately.
+- **Edit the board.** Reorder, rename, add, and delete columns. Deleting a
+  column moves its tasks and drops that column's GitHub status mapping.
+- **Project JSON.** Export a project (environment values redacted by default)
+  and import it in merge or replace mode after a preview. MCP can do the same,
+  including a dry run.
+- **Safer saves.** An open board no longer writes its whole task list over
+  edits made elsewhere. Saves send the changed tasks and merge field by field.
+  The board refreshes when the window regains focus.
+
+### Fixes
+
+- **Older builds dropping new fields.** If an older JumpStart rewrites the
+  project file without due dates, links, attachments, or quarters, a shadow
+  file puts them back. A value you cleared on purpose stays cleared.
+- **Local builds no longer replace themselves.** A build whose version is
+  `dev`, or contains `+local`, does not offer or install the official update.
+
+### Downloads
+
+| Platform | Asset |
+| --- | --- |
+| macOS (universal) | `jumpstart_v1.16.0_macos-universal.zip` |
+| Windows (x64) | `jumpstart_v1.16.0_windows-amd64.zip` |
+| Linux (x64) | `jumpstart_v1.16.0_linux-amd64.tar.gz` |
+
+### Upgrade notes
+
+- Install over v1.15.x. Existing projects pick up the new task fields with no
+  manual migration.
+- Autosave stays off until you turn it on. The dashboard layout is unchanged
+  until you edit it.
+- Builds stamped `dev` or `+local` will not auto-update. Official tags still
+  do.
+- macOS builds remain ad-hoc signed but not notarized; first launch still needs
+  a one-time **System Settings → Privacy & Security → Open Anyway** approval.
+
+**Full Changelog**: https://github.com/canaryGrapher/JumpStart/compare/v1.15.0...v1.16.0
 
 ---
 
